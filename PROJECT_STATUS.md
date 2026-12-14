@@ -21,7 +21,7 @@ A aplicação foi migrada para o repositório público ediinst/Rancho-3d com a e
 
 ## Validação com evidência
 
-- A suíte node tests/run-tests.mjs passou no GitHub Actions, execução #40, commit 158b3301a7c794fdda6ce2b1b5e6140c670994ef.
+- A suíte node tests/run-tests.mjs passou no GitHub Actions, execução #45, commit 9ab684cb97ff97761958d9738a4dac9075744133.
 - Foram cobertos: mundo vazio, criação progressiva da grade, crescimento/colheita, reservas do poço e armazém, transações econômicas, persistência e prioridade de sede no planejador.
 - O teste anterior da base original também havia passado antes da reformulação.
 
