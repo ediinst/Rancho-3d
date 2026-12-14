@@ -63,6 +63,14 @@ export class EconomyStore {
     return { ok: true, item, quantity: qty, total, balance: this.money };
   }
 
+  add(item, quantity = 1) {
+    const qty = Math.floor(Number(quantity));
+    if (!Object.hasOwn(this.inventory, item) || !Number.isInteger(qty) || qty < 1 || qty > 1_000_000) return false;
+    this.inventory[item] = this.getQuantity(item) + qty;
+    this._record({ type: 'add', item, quantity: qty, total: 0, reason: 'entrada de recurso' });
+    return true;
+  }
+
   consume(item, quantity = 1) {
     const qty = Math.floor(Number(quantity));
     if (!Object.hasOwn(this.inventory, item) || !Number.isInteger(qty) || qty < 1 || this.getQuantity(item) < qty) {
