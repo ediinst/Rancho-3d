@@ -244,8 +244,8 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   const imports = JSON.parse(html.slice(importMapBodyStart, importMapEnd)).imports;
   assert.equal(imports.three, './vendor/three/build/three.module.js');
   assert.equal(imports['three/addons/'], './vendor/three/examples/jsm/');
-  assert.match(mainJs, /CAMERA_PRESETS\\.character\\.pos/, 'A câmera inicial deve enquadrar o habitante.');
-  assert.match(mainJs, /characterShell\\.root\\.visible = true/, 'O habitante deve iniciar visível.');
+  assert.ok(mainJs.includes('CAMERA_PRESETS.character.pos'), 'A câmera inicial deve enquadrar o habitante.');
+  assert.ok(mainJs.includes('characterShell.root.visible = true'), 'O habitante deve iniciar visível.');
   assert.match(html, /id="dialogue-panel" class="dialogue-panel hidden"/, 'O diálogo deve iniciar recolhido.');
   assert.ok(fs.existsSync(path.join(rootDir, 'vendor/three/build/three.module.js')), 'Build local Three.js ausente.');
   assert.ok(fs.existsSync(path.join(rootDir, 'vendor/three/examples/jsm/controls/OrbitControls.js')), 'OrbitControls local ausente.');
