@@ -25,6 +25,7 @@ export function createHudController({
   controls,
   house,
   well,
+  shop,
   farmAndBuild,
   terrain,
   sound,
@@ -174,6 +175,8 @@ export function createHudController({
       cameraPos: camera.position,
       well,
       farmAndBuild,
+      economy,
+      autonomy,
     });
     const outcome = await brainOrchestrator.processTurn({
       sensory,
