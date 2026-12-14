@@ -25,6 +25,12 @@ export class EconomyStore {
     if (initialState) this.importState(initialState);
   }
 
+  reset() {
+    this.money = 120;
+    this.inventory = { ...EMPTY_INVENTORY };
+    this.transactions = [];
+  }
+
   getQuantity(item) {
     return Math.max(0, Number(this.inventory[item]) || 0);
   }
