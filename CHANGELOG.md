@@ -10,7 +10,8 @@
 - Adição de colheita e retorno de recursos ao inventário.
 - Percepção do cérebro atualizada com dinheiro, estoque, armazém, poço e objetivo atual.
 - Separação entre diálogo/LLM e controle físico.
-- Estado de mundo e memória cerebral isolados em versões v2.
+- Estado de mundo e memória cerebral isolados em versões v2; posição e necessidades também são persistidas.
+- Backup JSON v2 reúne mundo, economia, autonomia e personagem, com validação antes da importação e compatibilidade explícita com backups v1.
 - HUD atualizado com saldo e estado autônomo.
 - GitHub Actions passa a executar testes automatizados.
 
