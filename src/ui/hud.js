@@ -509,12 +509,13 @@ export function createHudController({
         if (!Number.isFinite(water) || water < 0 || water > 100000) throw new Error('Quantidade de água inválida.');
         const position = parsed.character?.position;
         const needs = parsed.character?.physicalState;
-        if (!position || !['x', 'y', 'z'].every((key) => Number.isFinite(Number(position[key])))) throw new Error('Posição do personagem inválida.');
+        if (!position || !['x', 'y', 'z'].every((key) => Number.isFinite(Number(position[key]))) || Math.abs(Number(position.x)) > 50 || Math.abs(Number(position.z)) > 50 || Math.abs(Number(position.y)) > 5) throw new Error('Posição do personagem inválida.');
         if (!needs || !['energia', 'sede', 'fome'].every((key) => Number.isFinite(Number(needs[key])) && Number(needs[key]) >= 0 && Number(needs[key]) <= 100)) throw new Error('Necessidades do personagem inválidas.');
 
         farmAndBuild.manager.importState(validatedGrid.exportState());
         economy.importState(validatedEconomy.exportState());
         autonomy.importState(parsed.autonomy);
+        well.machine.reset();
         well.machine.waterLiters = water;
         characterController.root.position.set(Number(position.x), Number(position.y), Number(position.z));
         characterController.targetPos = null;
@@ -528,6 +529,7 @@ export function createHudController({
         validatedGrid.importState(parsed);
         farmAndBuild.manager.importState(validatedGrid.exportState());
         if (typeof parsed.waterLiters === 'number' && Number.isFinite(parsed.waterLiters)) {
+          well.machine.reset();
           well.machine.waterLiters = Math.max(0, parsed.waterLiters);
         }
       } else {
