@@ -36,7 +36,8 @@ Aplicação cliente mobile-first em Three.js/WebGL2, com lógica determinística
 
 6. **Composição — src/main.js**
    - Cria terreno, poço, armazém, grade, personagem, economia e autonomia.
-   - Executa o loop de atualização e persiste estado do mundo, economia e progresso autônomo.
+   - Executa o loop de atualização e persiste estado do mundo, economia, progresso autônomo, posição e necessidades do personagem. Salva periodicamente, ao ocultar a página e após ações.
+   - O backup JSON v2 valida grade, economia, autonomia, posição e necessidades antes de importar; backups v1 são aceitos como migração de mundo.
    - Usa rancho_3d_state_v2; memória cerebral em rancho_3d_brain_v2. Os estados v1 permanecem intactos no dispositivo, mas não são carregados no novo mundo.
 
 ## Ciclo autônomo
