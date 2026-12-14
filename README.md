@@ -23,7 +23,7 @@ Aplicação web 3D mobile-first, baseada em Three.js/WebGL2, na qual um habitant
 - **Diálogo e aprendizagem** — o cérebro local/híbrido conversa e registra conhecimento. O diálogo não comanda diretamente o corpo; a execução física pertence ao planejador autônomo.
 - **Cena 3D** — Three.js, WebGL2, texturas PBR procedurais e shaders GLSL.
 
-O planejador atual é determinístico e baseado em regras explícitas. A IA externa não é necessária para o ciclo normal de sobrevivência e economia. O simulador valida dinheiro, estoque, água, materiais e ações antes de aplicar consequências.
+O planejador atual é determinístico e baseado em regras explícitas. A IA externa não é necessária para o ciclo normal de sobrevivência e economia. O simulador valida dinheiro, estoque, água, materiais e ações antes de aplicar consequências. O estado v2 persiste posição e necessidades do personagem, economia, autonomia, grade e água; há autosave periódico, ao ocultar a página e após ações. O backup JSON v2 transporta o estado completo e aceita migração explícita de backups antigos.
 
 ## Executar localmente
 
