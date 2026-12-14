@@ -1,20 +1,18 @@
 import * as THREE from 'three';
 
 const LANDMARKS = {
-  casa: new THREE.Vector3(-7, 0, 5.4),
-  sala: new THREE.Vector3(-9.5, 0, 3.2),
-  cozinha: new THREE.Vector3(-3.8, 0, 3.2),
-  poco: new THREE.Vector3(0.5, 0, 7.0),
-  plantio: new THREE.Vector3(1.6, 0, 0.5),
+  shop: new THREE.Vector3(8, 0, 0),
+  poco: new THREE.Vector3(0.5, 0, 8.5),
+  plantio: new THREE.Vector3(2.5, 0, -4.5),
+  abrigo: new THREE.Vector3(-4.5, 0, -1.5),
 };
 
 export function resolveTargetPosition(alvo, observerPos, currentPos) {
   if (!alvo) return null;
   const norm = String(alvo).toLowerCase();
   if (norm.includes('poço') || norm.includes('poco')) return LANDMARKS.poco.clone();
-  if (norm.includes('casa') || norm.includes('porta') || norm.includes('sof')) return LANDMARKS.casa.clone();
-  if (norm.includes('sala')) return LANDMARKS.sala.clone();
-  if (norm.includes('cozinha')) return LANDMARKS.cozinha.clone();
+  if (norm.includes('armaz') || norm.includes('loja') || norm.includes('mercado')) return LANDMARKS.shop.clone();
+  if (norm.includes('abrigo') || norm.includes('casa') || norm.includes('porta') || norm.includes('sof')) return LANDMARKS.abrigo.clone();
   if (norm.includes('plant') || norm.includes('terra') || norm.includes('canteiro')) return LANDMARKS.plantio.clone();
   if (norm.includes('observador') || norm.includes('pessoa') || norm.includes('você')) {
     const dir = new THREE.Vector3(observerPos.x - currentPos.x, 0, observerPos.z - currentPos.z);
@@ -27,10 +25,11 @@ export function resolveTargetPosition(alvo, observerPos, currentPos) {
   return null;
 }
 
-export function collectSensoryPerception({ characterPos, cameraPos, well, farmAndBuild }) {
-  const distCasa = characterPos.distanceTo(LANDMARKS.casa);
+export function collectSensoryPerception({ characterPos, cameraPos, well, farmAndBuild, economy = null, autonomy = null }) {
+  const distShop = characterPos.distanceTo(LANDMARKS.shop);
   const distPoco = characterPos.distanceTo(LANDMARKS.poco);
   const distPlantio = characterPos.distanceTo(LANDMARKS.plantio);
+  const distAbrigo = characterPos.distanceTo(LANDMARKS.abrigo);
   const distObservador = Math.hypot(cameraPos.x - characterPos.x, cameraPos.z - characterPos.z);
 
   const plots = Array.from(farmAndBuild.manager.plots.values());
@@ -40,11 +39,15 @@ export function collectSensoryPerception({ characterPos, cameraPos, well, farmAn
   const blocksCount = farmAndBuild.manager.blocks.size;
 
   const sensory = {
-    distCasa: Number(distCasa.toFixed(1)),
+    distShop: Number(distShop.toFixed(1)),
     distPoco: Number(distPoco.toFixed(1)),
     distPlantio: Number(distPlantio.toFixed(1)),
+    distAbrigo: Number(distAbrigo.toFixed(1)),
     distObservador: Number(distObservador.toFixed(1)),
     wellWaterLiters: well.machine.waterLiters,
+    money: economy?.money ?? 0,
+    inventory: economy ? { ...economy.inventory } : {},
+    autonomyStatus: autonomy?.status || 'Observando o terreno',
     farmPlotsCount: plots.length,
     wateredCount,
     plantedCount,
@@ -53,11 +56,14 @@ export function collectSensoryPerception({ characterPos, cameraPos, well, farmAn
   };
 
   const sensoryText = [
-    `- Clima e ambiente: Dia claro, brisa leve balançando a grama e as copas das árvores.`,
-    `- Casa próxima: a ${sensory.distCasa} metros (possui sala com sofá e janela, cozinha, quartos e banheiros).`,
-    `- Poço de pedra com sarilho e balde: a ${sensory.distPoco} metros (água já recolhida visível ao lado: ${sensory.wellWaterLiters} litros).`,
-    `- Área de terra arada (${farmAndBuild.manager.farmCols}x${farmAndBuild.manager.farmRows} canteiros): a ${sensory.distPlantio} metros (${wateredCount} úmidos, ${plantedCount} plantados, ${treeCount} árvores jovens).`,
-    `- Blocos empilhados por perto: ${blocksCount}.`,
+    '- Ambiente: terreno rural aberto, sem casa ou plantação pronta.',
+    `- Armazém de suprimentos: a ${sensory.distShop} metros (local para comprar alimento, sementes e materiais; saldo atual: $${Math.floor(sensory.money)}).`,
+    `- Poço com balde e sarilho: a ${sensory.distPoco} metros (água disponível: ${sensory.wellWaterLiters} litros).`,
+    `- Área de cultivo: ${sensory.farmPlotsCount} lotes existentes (${wateredCount} úmidos, ${plantedCount} plantados, ${treeCount} árvores jovens).`,
+    `- Materiais e alimentos no inventário: ${JSON.stringify(sensory.inventory)}.`,
+    `- Abrigo: ainda não construído; local planejado a ${sensory.distAbrigo} metros.`,
+    `- Estruturas construídas em blocos: ${blocksCount}.`,
+    `- Atividade autônoma atual: ${sensory.autonomyStatus}.`,
     `- Presença próxima: há uma pessoa/observador a cerca de ${sensory.distObservador} metros de distância.`,
   ].join('\n');
 
