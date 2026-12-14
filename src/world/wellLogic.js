@@ -15,6 +15,14 @@ export class WellStateMachine {
     this.splashIntensity = 0;
   }
 
+  reset() {
+    this.state = WELL_STATES.IDLE_TOP;
+    this.bucketProgress = 0;
+    this.fillLevel = 0;
+    this.waterLiters = 0;
+    this.splashIntensity = 0;
+  }
+
   trigger() {
     if (this.state === WELL_STATES.IDLE_TOP) {
       this.state = WELL_STATES.LOWERING;
