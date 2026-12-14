@@ -224,24 +224,24 @@ export class LocalCognitiveEngine {
     if (!this.brain.hasKnowledge('conhecimentos_mundo', 'ambiente_inicial')) {
       return {
         aba_dialogo: {
-          fala: 'Onde estou...? Sinto a brisa na grama, vejo uma casa firme ali atrás e um poço de pedra por perto.',
+          fala: 'Onde estou...? Vejo um terreno aberto, um armazém e um poço de pedra. Ainda preciso construir meu próprio abrigo.',
           tom_de_voz: 'cauteloso e curioso',
           expressao_facial: 'sobrancelhas levemente franzidas, olhando ao redor',
           acao_fisica_3d: {
             intencao: 'olhar_ao_redor',
-            alvo: 'casa',
-            descricao_movimento: 'Gira o corpo devagar observando a casa, a terra arada e o poço.',
+            alvo: 'armazem',
+            descricao_movimento: 'Gira o corpo devagar observando o terreno, o armazém e o poço.',
           },
         },
         menu_oculto_aprendizado: {
           houve_novo_aprendizado: true,
           resumo_do_que_aprendeu: 'Reconhecimento do ambiente físico ao redor',
           categoria: 'mundo_fisico',
-          por_que_aprendeu: 'Preciso entender onde estou para garantir segurança, abrigo e água.',
+          por_que_aprendeu: 'Preciso mapear os recursos disponíveis para conseguir água, alimento, renda e construir um abrigo.',
           como_chegou_nesse_aprendizado: [
-            'Passo 1 (Observação): Vi uma casa com telhado, uma área de terra preparada e um poço de pedra.',
-            'Passo 2 (Relação): Estruturas fechadas protegem do tempo e poços costumam guardar água.',
-            'Passo 3 (Conclusão): Este lugar tem abrigo, solo fértil e fonte de água próximos.',
+            'Passo 1 (Observação): Vi um terreno aberto, um armazém e um poço de pedra.',
+            'Passo 2 (Relação): O armazém pode fornecer recursos e o poço pode fornecer água.',
+            'Passo 3 (Conclusão): Ainda preciso obter alimento, cultivar a terra e construir meu próprio abrigo.',
           ],
           nivel_de_certeza: '88%',
         },
@@ -253,7 +253,7 @@ export class LocalCognitiveEngine {
               secao: 'conhecimentos_mundo',
               chave: 'ambiente_inicial',
               valor_anterior: null,
-              novo_valor: 'Estou em um terreno aberto com uma casa de alvenaria, solo arado ao lado e um poço de pedra.',
+              novo_valor: 'Estou em um terreno aberto com um armazém e um poço; ainda não construí casa nem iniciei uma plantação.',
               motivo_da_edicao: 'Primeiro mapeamento mental do lugar onde acordei.',
             },
           ],
@@ -301,7 +301,7 @@ export class LocalCognitiveEngine {
                   secao: 'conhecimentos_mundo',
                   chave: 'poco_de_agua',
                   valor_anterior: null,
-                  novo_valor: 'O poço de pedra perto da casa tem água no fundo e um balde preso ao sarilho para puxá-la.',
+                  novo_valor: 'O poço de pedra no terreno possui um balde e um mecanismo para retirar água.',
                   motivo_da_edicao: 'Descobri uma fonte confiável de água para sobreviver.',
                 },
               ],
@@ -313,24 +313,24 @@ export class LocalCognitiveEngine {
     if (physicalState.energia <= 35) {
       return {
         aba_dialogo: {
-          fala: 'Minhas pernas estão pesadas. Preciso entrar na casa e descansar um pouco no sofá.',
+          fala: 'Minhas pernas estão pesadas. Ainda não construí um abrigo; preciso recuperar energia antes de continuar.',
           tom_de_voz: 'cansado',
           expressao_facial: 'olhos semicerrados, respiração profunda',
           acao_fisica_3d: {
             intencao: 'caminhar_para',
-            alvo: 'casa',
-            descricao_movimento: 'Caminha em ritmo lento em direção à entrada da casa.',
+            alvo: 'terreno',
+            descricao_movimento: 'Reduz o ritmo e procura um local seguro para descansar.',
           },
         },
         menu_oculto_aprendizado: {
           houve_novo_aprendizado: !this.brain.hasKnowledge('conhecimentos_mundo', 'abrigo_casa'),
-          resumo_do_que_aprendeu: 'A casa oferece abrigo e descanso',
+          resumo_do_que_aprendeu: 'Ainda preciso construir um abrigo para descansar protegido',
           categoria: 'sobrevivencia',
           por_que_aprendeu: 'O cansaço físico pediu um local protegido para recuperar energia.',
           como_chegou_nesse_aprendizado: [
-            'Passo 1 (Observação): Minha energia caiu e vi a porta da casa com sala e sofá.',
-            'Passo 2 (Relação): Um ambiente coberto e confortável reduz o desgaste.',
-            'Passo 3 (Conclusão): A casa é meu ponto seguro para descansar.',
+            'Passo 1 (Observação): Minha energia caiu e ainda não existe abrigo construído.',
+            'Passo 2 (Relação): Um abrigo próprio poderá proteger do clima e permitir descanso.',
+            'Passo 3 (Conclusão): Preciso juntar recursos e construir um local seguro.',
           ],
           nivel_de_certeza: '90%',
         },
@@ -344,7 +344,7 @@ export class LocalCognitiveEngine {
                   secao: 'conhecimentos_mundo',
                   chave: 'abrigo_casa',
                   valor_anterior: null,
-                  novo_valor: 'A casa tem sala com sofá, cozinha, quartos e banheiros; serve de abrigo e descanso.',
+                  novo_valor: 'Ainda não construí uma casa; preciso reunir materiais e planejar um abrigo.',
                   motivo_da_edicao: 'Identifiquei a casa como lugar seguro para repousar.',
                 },
               ],
@@ -413,7 +413,7 @@ export class LocalCognitiveEngine {
         houve_novo_aprendizado: !knowsFarm,
         resumo_do_que_aprendeu: knowsFarm
           ? 'Nenhum aprendizado novo — observando o plantio conhecido.'
-          : 'Solo arado em grade ao lado da casa serve para cultivo',
+          : 'Quando eu preparar o terreno, poderei cultivar alimentos',
         categoria: 'mundo_fisico',
         por_que_aprendeu: 'Saber onde cultivar garante alimento no futuro.',
         como_chegou_nesse_aprendizado: [
@@ -433,7 +433,7 @@ export class LocalCognitiveEngine {
                 secao: 'conhecimentos_mundo',
                 chave: 'area_plantio',
                 valor_anterior: null,
-                novo_valor: 'Ao lado da casa existe um terreno arado em fileiras próprias para plantar e regar.',
+                novo_valor: 'O terreno ainda está vazio; posso preparar lotes e plantar quando conseguir sementes.',
                 motivo_da_edicao: 'Mapear onde é possível produzir alimento.',
               },
             ],
