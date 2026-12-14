@@ -186,13 +186,12 @@ export class AutonomyEngine {
       return;
     }
 
-    if (stock.seeds > 0) {
-      const emptyPlot = Array.from(manager.plots.values()).find((plot) => !plot.plantType);
-      if (emptyPlot) {
-        this._travel('plant', FARM_APPROACH, 'Indo preparar a plantação', 1.5);
-        return;
-      }
-    } else if (manager.plots.size === 0 && this.economy.money >= 60) {
+    const emptyPlot = Array.from(manager.plots.values()).find((plot) => !plot.plantType);
+    if (stock.seeds > 0 && (manager.plots.size === 0 || emptyPlot)) {
+      this._travel('plant', FARM_APPROACH, 'Indo preparar a plantação', 1.5);
+      return;
+    }
+    if (stock.seeds === 0 && (manager.plots.size === 0 || emptyPlot) && this.economy.money >= 60) {
       this._travel('buySeeds', SHOP_APPROACH, 'Indo comprar sementes', 1.2);
       return;
     }
