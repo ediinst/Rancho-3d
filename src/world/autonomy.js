@@ -12,6 +12,7 @@ export class AutonomyEngine {
     this.well = well;
     this.farmAndBuild = farmAndBuild;
     this.shop = shop;
+    this.shopApproach = shop?.interactionPoint ? { x: shop.interactionPoint.x, y: 0, z: shop.interactionPoint.z } : { ...SHOP_APPROACH };
     this.onPersist = onPersist;
     this.onStateChange = onStateChange;
     this.phase = 'idle';
@@ -163,9 +164,9 @@ export class AutonomyEngine {
       if (this.economy.getQuantity('meal') > 0) {
         this._perform('eat', 'Se alimentando', 1.8);
       } else if (this.economy.canAfford(18)) {
-        this._travel('buyMeal', SHOP_APPROACH, 'Indo comprar comida', 1.2);
+        this._travel('buyMeal', this.shopApproach, 'Indo comprar comida', 1.2);
       } else {
-        this._travel('work', SHOP_APPROACH, 'Indo trabalhar para conseguir dinheiro', 7.5);
+        this._travel('work', this.shopApproach, 'Indo trabalhar para conseguir dinheiro', 7.5);
       }
       return;
     }
@@ -182,7 +183,7 @@ export class AutonomyEngine {
       return;
     }
     if (this.economy.getQuantity('crop') > 0) {
-      this._travel('sellCrop', SHOP_APPROACH, 'Indo vender a colheita', 1.2);
+      this._travel('sellCrop', this.shopApproach, 'Indo vender a colheita', 1.2);
       return;
     }
 
@@ -192,7 +193,7 @@ export class AutonomyEngine {
       return;
     }
     if (stock.seeds === 0 && (manager.plots.size === 0 || emptyPlot) && this.economy.money >= 60) {
-      this._travel('buySeeds', SHOP_APPROACH, 'Indo comprar sementes', 1.2);
+      this._travel('buySeeds', this.shopApproach, 'Indo comprar sementes', 1.2);
       return;
     }
 
@@ -201,11 +202,11 @@ export class AutonomyEngine {
       return;
     }
     if (!this.shelterBuilt && stock.wood < 8 && this.economy.money >= 100 && manager.plots.size > 0) {
-      this._travel('buyWood', SHOP_APPROACH, 'Indo comprar madeira para o abrigo', 1.2);
+      this._travel('buyWood', this.shopApproach, 'Indo comprar madeira para o abrigo', 1.2);
       return;
     }
 
-    this._travel('work', SHOP_APPROACH, 'Indo trabalhar no armazém', 7.5);
+    this._travel('work', this.shopApproach, 'Indo trabalhar no armazém', 7.5);
   }
 
   _travel(type, target, label, duration = 1) {
