@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rancho 3D — Casa, Plantio, Poço, Construção e Consciência Viva</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-root">
+    <canvas id="scene-canvas" aria-label="Cenário 3D interativo"></canvas>
+
+    <!-- Tela de carregamento -->
+    <div id="loading-overlay" class="overlay" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <h1>Preparando Mundo 3D</h1>
+        <p id="loading-status">Gerando texturas PBR e shaders realistas...</p>
+        <div class="progress-track">
+          <div id="loading-bar" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela de erro WebGL -->
+    <div id="error-overlay" class="overlay hidden" role="alert">
+      <div class="loading-card">
+        <h2>WebGL indisponível</h2>
+        <p id="error-message">Não foi possível inicializar o renderizador 3D neste navegador.</p>
+        <button id="btn-retry-init" class="btn-primary" type="button">Tentar novamente</button>
+      </div>
+    </div>
+
+    <!-- HUD Superior -->
+    <header class="hud-top">
+      <div class="status-pills">
+        <div class="pill" title="Água coletada do poço">
+          <span class="pill-icon" aria-hidden="true">💧</span>
+          <span id="hud-water">0 L</span>
+        </div>
+        <div class="pill" title="Lotes de plantio">
+          <span class="pill-icon" aria-hidden="true">🌱</span>
+          <span id="hud-farm-size">5×10 (50)</span>
+        </div>
+        <div class="pill" title="Blocos construídos">
+          <span class="pill-icon" aria-hidden="true">🧱</span>
+          <span id="hud-blocks">0</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-brain-toggle" class="icon-btn active" type="button" aria-label="Abrir ou ocultar diálogo e mente" title="Diálogo e Mente">
+          🧠
+        </button>
+        <button id="btn-roof-toggle" class="icon-btn" type="button" aria-label="Alternar visibilidade do telhado" title="Telhado">
+          🏠
+        </button>
+        <button id="btn-audio-toggle" class="icon-btn" type="button" aria-label="Ativar ou silenciar som" title="Som">
+          🔇
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Configurações gráficas, IA e backup" title="Configurações">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast / Feedback rápido -->
+    <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Aba de Diálogo do Personagem -->
+    <section id="dialogue-panel" class="dialogue-panel" aria-label="Diálogo com o habitante">
+      <div class="dialogue-header">
+        <div class="dialogue-identity">
+          <strong id="dlg-name">Habitante (sem nome)</strong>
+          <span id="dlg-tone" class="dlg-meta">cauteloso</span>
+        </div>
+        <div class="dialogue-badges">
+          <span id="dlg-source-badge" class="source-badge">Local</span>
+          <button id="btn-open-brain-modal" class="mini-btn" type="button" aria-label="Abrir menu oculto de aprendizado e cérebro">
+            Aprendizado
+          </button>
+        </div>
+      </div>
+      <p id="dlg-expression" class="dlg-expression">Expressão: observando o lugar ao redor</p>
+      <p id="dlg-speech" class="dlg-speech">...</p>
+      <form id="dialogue-form" class="dialogue-form">
+        <input
+          id="dlg-input"
+          class="dlg-input"
+          type="text"
+          placeholder="Fale algo ou ensine algo novo..."
+          autocomplete="off"
+        />
+        <button id="btn-dlg-send" class="btn-send" type="submit">Falar</button>
+        <button id="btn-dlg-observe" class="btn-observe" type="button" title="Novo pensamento autônomo">Observar</button>
+      </form>
+    </section>
+
+    <!-- Barra contextual de sub-ferramentas -->
+    <div id="subtool-bar" class="subtool-bar hidden"></div>
+
+    <!-- HUD Inferior (Mobile-first para polegar) -->
+    <nav class="hud-bottom" aria-label="Controles principais">
+      <div class="camera-strip" role="group" aria-label="Atalhos de câmera">
+        <button class="chip-btn" data-cam="overview" type="button">Mapa</button>
+        <button class="chip-btn" data-cam="living" type="button">Sala</button>
+        <button class="chip-btn" data-cam="kitchen" type="button">Cozinha</button>
+        <button class="chip-btn" data-cam="bedrooms" type="button">Quartos</button>
+        <button class="chip-btn" data-cam="bathrooms" type="button">Banheiros</button>
+        <button class="chip-btn" data-cam="farm" type="button">Plantio</button>
+        <button class="chip-btn" data-cam="well" type="button">Poço</button>
+        <button class="chip-btn" data-cam="character" type="button">Personagem</button>
+      </div>
+
+      <div class="mode-bar" role="tablist" aria-label="Modos de interação">
+        <button class="mode-btn active" data-mode="explore" type="button" role="tab" aria-selected="true">
+          <span>🧭</span>
+          <small>Explorar</small>
+        </button>
+        <button class="mode-btn" data-mode="well" type="button" role="tab" aria-selected="false">
+          <span>🪣</span>
+          <small>Poço</small>
+        </button>
+        <button class="mode-btn" data-mode="farm" type="button" role="tab" aria-selected="false">
+          <span>🌾</span>
+          <small>Plantar</small>
+        </button>
+        <button class="mode-btn" data-mode="build" type="button" role="tab" aria-selected="false">
+          <span>🧱</span>
+          <small>Construir</small>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal: Menu Oculto de Aprendizado e Cérebro -->
+    <div id="brain-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="brain-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="brain-modal-title">Menu Oculto: Aprendizado e Cérebro</h2>
+          <button id="btn-close-brain-modal" class="icon-btn" type="button" aria-label="Fechar menu do cérebro">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div id="brain-vitals" class="vitals-grid"></div>
+
+          <div class="divider"></div>
+          <h3 class="section-subtitle">Último Raciocínio de Aprendizado</h3>
+          <div id="brain-learning-box" class="brain-box"></div>
+
+          <div class="divider"></div>
+          <h3 class="section-subtitle">Cérebro Permanente (Autoeditável)</h3>
+          <div id="brain-sections-box" class="brain-box"></div>
+
+          <div class="backup-actions">
+            <button id="btn-export-brain" class="btn-secondary" type="button">Exportar Cérebro JSON</button>
+            <label class="btn-secondary file-label">
+              Importar Cérebro
+              <input id="input-import-brain" type="file" accept="application/json,.json" hidden />
+            </label>
+            <button id="btn-reset-brain" class="btn-danger" type="button">Reiniciar Cérebro</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Configurações -->
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">Configurações</h2>
+          <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Fechar configurações">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <label class="field-label" for="select-quality">Qualidade Gráfica</label>
+          <select id="select-quality" class="field-control">
+            <option value="low">Baixo (Economia de bateria)</option>
+            <option value="medium">Médio (Equilibrado)</option>
+            <option value="high" selected>Alto (PBR + Sombras)</option>
+            <option value="ultra">Máximo (Alta resolução + Vegetação densa)</option>
+          </select>
+
+          <label class="field-check">
+            <input id="chk-shadows" type="checkbox" checked />
+            <span>Sombras dinâmicas</span>
+          </label>
+
+          <div class="divider"></div>
+          <h3 class="section-subtitle">Aprendizado via IA (Opcional)</h3>
+          <p class="field-hint">
+            O personagem pensa e age sozinho mesmo sem API. Se informar uma chave abaixo, ele usa a IA apenas quando precisar aprender algo inédito e grava no cérebro para já saber sozinho depois.
+          </p>
+
+          <label class="field-label" for="select-ai-provider">Provedor de IA</label>
+          <select id="select-ai-provider" class="field-control">
+            <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+            <option value="openai">OpenAI (gpt-4o-mini)</option>
+          </select>
+
+          <label class="field-label" for="input-ai-key">Chave de API (salva só no seu navegador)</label>
+          <input id="input-ai-key" class="field-control" type="password" placeholder="Cole sua chave aqui (opcional)" autocomplete="off" />
+
+          <label class="field-check">
+            <input id="chk-api-learning-only" type="checkbox" checked />
+            <span>Usar API somente quando precisar aprender algo novo</span>
+          </label>
+
+          <div class="divider"></div>
+          <div class="backup-actions">
+            <button id="btn-export-json" class="btn-secondary" type="button">Exportar Mapa/Plantio JSON</button>
+            <label class="btn-secondary file-label">
+              Importar Mapa/Plantio
+              <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+            </label>
+            <button id="btn-reset-world" class="btn-danger" type="button">Limpar Construções/Plantio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import('./src/main.js');
+  </script>
+</body>
+</html>

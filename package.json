@@ -1,0 +1,11 @@
+{
+  "name": "projeto-fazenda-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mapa 3D realista com casa mobiliada, plantio 5x10 expansível, poço de água, sistema de blocos e casca de personagem anatômico.",
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}
