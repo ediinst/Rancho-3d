@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createSkyDome, applyWindShader } from '../graphics/shaders.js';
 
 export function getTerrainHeight(x, z) {
-  // Área plana para casa, plantio 5x10, poço e expansão
+  // Área plana para o armazém, o poço e o desenvolvimento futuro do terreno
   const dx = Math.max(0, Math.abs(x) - 18);
   const dz = Math.max(0, Math.abs(z) - 16);
   const distOut = Math.hypot(dx, dz);
@@ -62,7 +62,7 @@ export function createEnvironment(scene, textures, initialQuality = 'high') {
   terrain.name = 'Terrain';
   scene.add(terrain);
 
-  // Caminho de pedras entre a casa, o poço e o plantio
+  // Caminhos de pedras entre o armazém, o poço e a área de cultivo futura
   const pathGroup = new THREE.Group();
   pathGroup.name = 'StonePath';
   const stoneMat = new THREE.MeshStandardMaterial({
@@ -72,8 +72,9 @@ export function createEnvironment(scene, textures, initialQuality = 'high') {
     roughness: 0.85,
   });
   const pathCoords = [
-    [-2.2, 5.5], [-1.3, 6.0], [-0.4, 6.7], [0.2, 7.4],
-    [0.5, 5.4], [1.1, 4.3], [1.3, 2.4], [1.3, 0.2], [1.3, -2.1],
+    [5.5, 1.6], [4.8, 2.5], [4.0, 3.4], [3.1, 4.3],
+    [2.2, 5.2], [1.3, 5.9], [0.5, 6.5],
+    [4.6, 0.4], [3.8, -0.6], [3.1, -1.8], [2.6, -3.0], [2.5, -4.0],
   ];
   pathCoords.forEach(([px, pz], idx) => {
     const slab = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.06, 7), stoneMat);
@@ -109,9 +110,8 @@ export function createEnvironment(scene, textures, initialQuality = 'high') {
     attempts++;
     const gx = (Math.random() - 0.5) * 64;
     const gz = (Math.random() - 0.5) * 64;
-    // Evitar área interna da casa e do plantio 5x10
-    if (gx > -13.6 && gx < -0.4 && gz > -5.6 && gz < 5.6) continue;
-    if (gx > 1.7 && gx < 7.3 && gz > -5.3 && gz < 5.3) continue;
+    // Preservar área física do armazém e a borda do poço; o restante começa como terreno natural.
+    if (gx > 5.5 && gx < 10.5 && gz > -2.0 && gz < 2.0) continue;
     if (Math.hypot(gx - 0.5, gz - 8.5) < 1.8) continue;
 
     const gy = getTerrainHeight(gx, gz);
