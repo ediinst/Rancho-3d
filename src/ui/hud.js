@@ -107,7 +107,7 @@ export function createHudController({
     const m = farmAndBuild.manager;
     hudFarmSize.textContent = `${m.farmCols}×${m.farmRows} (${m.plots.size})`;
     hudBlocks.textContent = `${m.blocks.size}`;
-    if (hudMoney) hudMoney.textContent = `$ ${Math.floor(economy?.money || 0)}`;
+    if (hudMoney) hudMoney.textContent = `R$ ${Math.floor(economy?.money || 0)}`;
   }
 
   function syncAutonomy() {
