@@ -1,29 +1,60 @@
-# Rancho 3D — Casa, Plantio 5×10, Poço e Construção
+# Rancho 3D — Simulação de Vida Autônoma
 
-Aplicação web 3D **mobile-first** desenvolvida com Three.js (WebGL2), texturas PBR procedurais (albedo, normal map e roughness map) e shaders GLSL customizados.
+Aplicação web 3D mobile-first, baseada em Three.js/WebGL2, na qual um habitante inicia em um terreno rural vazio e precisa desenvolver a própria vida. O projeto mantém uma única base modular: interface, mundo, economia, autonomia, testes e documentação são versionados juntos neste repositório.
 
-## O que está incluído
-- **Casa 3D mobiliada:**
-  - **Sala:** sofá texturizado com almofadas, tapete, mesa de centro, rack e TV com tela animada por shader.
-  - **Cozinha:** bancada com pia e torneira, fogão 4 bocas, geladeira e mesa de jantar com cadeiras.
-  - **2 Quartos (1 suíte):** camas, guarda-roupa e escrivaninha.
-  - **2 Banheiros (suíte + social):** privada modelada com `LatheGeometry`, box de vidro com chuveiro e ducha, pia com espelho e revestimento cerâmico.
-  - Botão de **Telhado (🏠)** para alternar a visão interna dos cômodos.
-- **Área de plantio 5×10 (50 lotes):** posicionada ao lado da casa, com solo que reage à umidade, plantio de mudas/árvores e expansão dinâmica de colunas e linhas.
-- **Poço de água completo:** estrutura em pedra e madeira, sarilho com manivela, corda, balde animado e água com shader GLSL de ondulação e respingo.
-- **Sistema de blocos:** construção em grade 3D (`1×1×1m`) com 5 materiais (Madeira, Pedra, Tijolo, Terra, Vidro) e empilhamento vertical.
-- **Personagem anatômico 3D (casca):** modelo humano articulado com proporções anatômicas, pronto para receber programação de movimento e interação na próxima fase.
+## Estado inicial do mundo
 
-## Como executar localmente
-Por usar ES Modules (`type="module"`), execute através de um servidor HTTP local (não via `file://`):
+- Terreno aberto, sem casa e sem plantação pronta.
+- Um personagem anatômico 3D.
+- Um armazém físico para comprar suprimentos.
+- Um poço com balde e máquina de estados para retirar água.
+- Saldo inicial de **R$ 120**.
+- Inventário inicial vazio.
+
+## Sistemas ativos
+
+- **Economia** — saldo, inventário, compras, vendas, ganhos e histórico limitado de transações (src/world/economy.js).
+- **Autonomia** — decisões por necessidades, deslocamento, trabalho, alimentação, água, plantio, colheita e construção progressiva de abrigo (src/world/autonomy.js).
+- **Sobrevivência** — fome, sede e energia evoluem com o tempo; os valores só são recuperados por ações validadas.
+- **Agricultura** — a grade começa vazia. Os primeiros lotes são criados quando o habitante adquire sementes e decide plantar (src/world/gridLogic.js).
+- **Construção** — materiais são comprados e consumidos antes de colocar blocos; o primeiro abrigo é montado progressivamente.
+- **Poço** — retirada de água por máquina de estados (src/world/wellLogic.js).
+- **Percepção** — o cérebro recebe posição do armazém, poço, dinheiro, inventário, cultivo e objetivo atual (src/world/sensorySystem.js).
+- **Diálogo e aprendizagem** — o cérebro local/híbrido conversa e registra conhecimento. O diálogo não comanda diretamente o corpo; a execução física pertence ao planejador autônomo.
+- **Cena 3D** — Three.js, WebGL2, texturas PBR procedurais e shaders GLSL.
+
+O planejador atual é determinístico e baseado em regras explícitas. A IA externa não é necessária para o ciclo normal de sobrevivência e economia. O simulador valida dinheiro, estoque, água, materiais e ações antes de aplicar consequências.
+
+## Executar localmente
+
+O projeto usa ES Modules e importa Three.js pelo importmap/CDN. Execute por HTTP, não por file://:
 
 ```bash
-cd projeto-fazenda-3d
 python3 -m http.server 8080
 ```
-Depois, abra `http://localhost:8080` no navegador (ou acesse pelo IP local da rede no celular).
 
-## Como rodar os testes
+Abra http://localhost:8080 no navegador.
+
+## Testes
+
 ```bash
-npm test
+node tests/run-tests.mjs
 ```
+
+A suíte é executada também pelo GitHub Actions em cada push e pull request para main.
+
+## Estrutura principal
+
+- index.html e styles/main.css — interface mobile.
+- src/main.js — composição da aplicação e ciclo de atualização.
+- src/world/ — terreno, poço, armazém, economia, autonomia, cultivo e construção.
+- src/entities/ — personagem e controlador.
+- src/brain/ — memória, prompt e cognição local/híbrida.
+- src/graphics/ — texturas e shaders.
+- src/ui/ — HUD, diálogo e controles.
+- tests/run-tests.mjs — testes de lógica, economia, autonomia e integridade de IDs.
+- README.md, AGENTS.md, PROJECT_STATUS.md, ARCHITECTURE.md, CHANGELOG.md, NEXT_STEPS.md — documentação operacional.
+
+## Fonte única de verdade
+
+O repositório público ediinst/Rancho-3d é a fonte canônica do projeto. Alterações devem manter módulos, interface, testes e documentação sincronizados no mesmo commit/branch. Não criar cópias paralelas da aplicação para publicação.
