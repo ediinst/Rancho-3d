@@ -18,13 +18,16 @@ Aplicação web 3D mobile-first em Three.js/WebGL2. Um habitante começa em um t
 - Cena 3D, corpo e controles: `src/main.js`, `src/entities/`, `src/graphics/`.
 - HUD minimalista: `styles/modern-ui.css`.
 
+## Motor 3D local
+Three.js 0.170.0 e OrbitControls estão versionados em `vendor/three/`. O import map aponta para esses arquivos locais, sem depender de CDN na inicialização. A licença da biblioteca acompanha o pacote em `vendor/three/LICENSE`.
+
 ## Executar
-Use um servidor HTTP (não abra por `file://`). A aplicação carrega Three.js 0.170.0 e OrbitControls pelo jsDelivr. A conexão ao CDN é necessária na primeira inicialização.
+Use um servidor HTTP (não abra por `file://`).
 - `npm test`: testes automatizados.
 - `npm run serve`: servidor local na porta 8080.
 
 ## Interface 3.0.0
-A câmera inicial enquadra o habitante, o diálogo começa fechado, e a barra inferior usa ícones vetoriais com painéis sob demanda. Se o módulo 3D não carregar, a tela mostra uma falha explícita em vez de ficar presa no carregamento.
+A câmera inicial enquadra o habitante, o diálogo começa fechado e a barra inferior usa ícones vetoriais com painéis sob demanda. Falhas de inicialização do motor gráfico são apresentadas explicitamente.
 
 ## Segurança e persistência
 Estado do mundo, economia, personagem e memória são persistidos localmente. Chaves de API não devem ser versionadas. O planejador local funciona sem API; respostas externas não podem executar código arbitrário.

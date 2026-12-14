@@ -6,17 +6,18 @@
 - Economia, inventário, compras, vendas e estoque.
 - Planejador autônomo local, necessidades, agricultura, colheita e construção inicial.
 - Memória/cognição local e diálogo opcional.
-- Câmera inicial agora foca o personagem; o objeto é explicitamente mantido visível e sua presença na cena é verificada.
+- Câmera inicial foca o personagem; o objeto é explicitamente mantido visível e sua presença na cena é verificada.
 - Painel de diálogo recolhido por padrão.
 - HUD minimalista com navegação por SVG, tema verde neutro e safe areas.
 - Ícone SVG e manifesto web.
-- Three.js importado via jsDelivr, com tratamento explícito para falha de carregamento de módulo.
+- Three.js 0.170.0 e OrbitControls vendorizados localmente, com licença incluída.
+- Import map local, sem CDN para o motor 3D.
 
 ## Validação
-- Suíte `node tests/run-tests.mjs` aprovada na execução local da base de simulação.
-- O navegador desta execução não conseguiu resolver o CDN externo; por isso, a renderização WebGL visual não foi confirmada aqui.
-- Teste físico em iPhone/Safari permanece pendente.
+- Suíte `node tests/run-tests.mjs` aprovada no GitHub Actions.
+- Workflow de empacotamento instalou Three.js, copiou o build e OrbitControls para `vendor/three/` e registrou os arquivos no branch `main`.
+- Renderização WebGL visual em navegador e teste físico em iPhone/Safari ainda não foram confirmados nesta execução.
 
 ## Limitações
-- Three.js não está incorporado localmente; a primeira inicialização depende de jsDelivr.
 - Pathfinding completo, hidrologia física, deformação volumétrica do terreno e alvenaria estrutural real ainda não estão implementados.
+- Testes em dispositivo real e avaliação de FPS/memória permanecem pendentes.

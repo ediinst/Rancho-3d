@@ -10,7 +10,7 @@
 - O mundo inicia sem casa e sem plantação; personagem, loja e poço devem estar presentes.
 - Nunca ocultar o personagem no primeiro carregamento. A câmera inicial deve enquadrá-lo.
 - O diálogo começa recolhido. Manter o mundo visível e evitar painéis permanentes.
-- Preservar chaves de persistência e validar migrações/backsups.
+- Preservar chaves de persistência e validar migrações/backups.
 - Nunca versionar chaves de API ou executar código arbitrário retornado por IA.
-- Three.js deve ter versão fixa; falhas de CDN precisam produzir mensagem clara, nunca carregamento infinito.
+- Three.js deve permanecer vendorizado em `vendor/three/` com a licença correspondente; não trocar o import map por CDN sem justificativa e validação.
 - Executar `node tests/run-tests.mjs` antes de entregar. Não alegar validação iPhone/WebGL sem evidência real.
