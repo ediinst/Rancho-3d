@@ -26,7 +26,7 @@ jobs:
           rm -rf package three-0.170.0.tgz
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- vendor/three; then
+          if [ -n "$(git status --porcelain -- vendor/three)" ]; then
             git add vendor/three
             git commit -m "Vendor Three.js 0.170.0 for reliable startup"
             git push origin HEAD:main
