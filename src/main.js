@@ -253,15 +253,20 @@ function initApp() {
 
   let lastTime = performance.now();
   let elapsed = 0;
+  let persistTimer = 0;
   let paused = false;
   let prevWellState = well.machine.state;
 
   const handleVisibility = () => {
     paused = document.hidden;
-    if (!paused) lastTime = performance.now();
+    if (paused) persistWorld();
+    else lastTime = performance.now();
   };
   document.addEventListener('visibilitychange', handleVisibility);
-  window.addEventListener('pagehide', () => { paused = true; });
+  window.addEventListener('pagehide', () => {
+    persistWorld();
+    paused = true;
+  });
 
   function animate(now) {
     requestAnimationFrame(animate);
@@ -278,6 +283,11 @@ function initApp() {
     farmAndBuild.update(dt, elapsed);
     characterController.update(dt, elapsed);
     autonomy.update(dt);
+    persistTimer += dt;
+    if (persistTimer >= 15) {
+      persistTimer = 0;
+      persistWorld();
+    }
 
     if (well.machine.state !== prevWellState) {
       prevWellState = well.machine.state;
