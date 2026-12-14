@@ -36,6 +36,9 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   assert.equal(well.consumeWater(2), true);
   assert.equal(well.waterLiters, 8);
   assert.equal(well.consumeWater(20), false);
+  well.reset();
+  assert.equal(well.state, WELL_STATES.IDLE_TOP);
+  assert.equal(well.waterLiters, 0);
 }
 
 // 2. Teste do terreno vazio, criação progressiva de cultivo, colheita e construção
@@ -101,6 +104,9 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   const restored = new EconomyStore(snapshot);
   assert.equal(restored.money, economy.money);
   assert.deepEqual(restored.inventory, economy.inventory);
+  restored.reset();
+  assert.equal(restored.money, 120);
+  assert.deepEqual(restored.inventory, { meal: 0, seeds: 0, wood: 0, stone: 0, crop: 0 });
 }
 
 // 4. Teste do planejador autônomo: sede alta prioriza a fonte de água
@@ -126,6 +132,10 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   assert.equal(autonomy.phase, 'travel');
   assert.equal(character.targetPos.x, 0.5);
   assert.equal(autonomy.exportState().schemaVersion, 1);
+  autonomy.reset();
+  assert.equal(autonomy.phase, 'idle');
+  assert.equal(autonomy.current, null);
+  assert.equal(character.targetPos, null);
 }
 
 // 5. Teste do Parser JSON estrito do cérebro
