@@ -11,8 +11,8 @@ export class WorldGridManager {
     this.schemaVersion = 1;
     this.farmOriginX = 2;
     this.farmOriginZ = -5;
-    this.farmCols = 5;
-    this.farmRows = 10;
+    this.farmCols = 0;
+    this.farmRows = 0;
     this.plots = new Map();
     this.blocks = new Map();
     this.initDefaultFarm();
@@ -27,9 +27,20 @@ export class WorldGridManager {
   }
 
   initDefaultFarm() {
+    // O terreno começa vazio. A primeira área de cultivo só nasce após uma decisão do habitante.
+    this.farmCols = 0;
+    this.farmRows = 0;
     this.plots.clear();
-    for (let c = 0; c < this.farmCols; c++) {
-      for (let r = 0; r < this.farmRows; r++) {
+  }
+
+  createStarterFarm(cols = 2, rows = 2) {
+    if (this.plots.size > 0) return { cols: this.farmCols, rows: this.farmRows, total: this.plots.size };
+    const safeCols = Math.max(1, Math.min(8, Math.floor(Number(cols) || 2)));
+    const safeRows = Math.max(1, Math.min(8, Math.floor(Number(rows) || 2)));
+    this.farmCols = safeCols;
+    this.farmRows = safeRows;
+    for (let c = 0; c < safeCols; c++) {
+      for (let r = 0; r < safeRows; r++) {
         const gx = this.farmOriginX + c;
         const gz = this.farmOriginZ + r;
         this.plots.set(this.plotKey(gx, gz), {
@@ -42,9 +53,11 @@ export class WorldGridManager {
         });
       }
     }
+    return { cols: this.farmCols, rows: this.farmRows, total: this.plots.size };
   }
 
   expandFarm(direction = 'east') {
+    if (this.farmCols === 0 || this.farmRows === 0) return this.createStarterFarm();
     if (direction === 'east') {
       const gx = this.farmOriginX + this.farmCols;
       for (let r = 0; r < this.farmRows; r++) {
@@ -95,6 +108,16 @@ export class WorldGridManager {
     return true;
   }
 
+  harvestAt(gx, gz) {
+    const plot = this.plots.get(this.plotKey(gx, gz));
+    if (!plot || !plot.plantType || plot.growth < 1) return false;
+    const harvested = { gx: plot.gx, gz: plot.gz, plantType: plot.plantType };
+    plot.plantType = null;
+    plot.growth = 0;
+    plot.watered = false;
+    return harvested;
+  }
+
   stepGrowth(dt) {
     const safeDt = Math.min(Math.max(dt, 0), 0.05);
     let changed = false;
@@ -109,8 +132,8 @@ export class WorldGridManager {
   }
 
   isReservedArea(gx, gz) {
-    if (gx >= -13 && gx <= -1 && gz >= -5 && gz <= 5) return true;
     if (Math.hypot(gx + 0.5 - 0.5, gz + 0.5 - 8.5) < 1.6) return true;
+    if (gx >= 6 && gx <= 10 && gz >= -2 && gz <= 2) return true;
     return false;
   }
 
@@ -150,8 +173,8 @@ export class WorldGridManager {
     }
     this.farmOriginX = Number(data.farmOriginX ?? 2);
     this.farmOriginZ = Number(data.farmOriginZ ?? -5);
-    this.farmCols = Math.max(1, Number(data.farmCols ?? 5));
-    this.farmRows = Math.max(1, Number(data.farmRows ?? 10));
+    this.farmCols = Math.max(0, Number(data.farmCols ?? 0));
+    this.farmRows = Math.max(0, Number(data.farmRows ?? 0));
 
     this.plots.clear();
     for (const p of data.plots) {
