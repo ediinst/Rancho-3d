@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createTextureLibrary } from './graphics/textures.js';
 import { createEnvironment } from './world/environment.js';
-import { createHouse } from './world/house.js';
 import { createWaterWell } from './world/well.js';
+import { createShop } from './world/shop.js';
+import { EconomyStore } from './world/economy.js';
+import { AutonomyEngine } from './world/autonomy.js';
 import { createFarmingAndBuildingSystem } from './world/farmingAndBuilding.js';
 import { createAnatomicalCharacterShell } from './entities/characterShell.js';
 import { CharacterController } from './entities/characterController.js';
@@ -11,7 +13,7 @@ import { BrainMemoryStore, HybridBrainOrchestrator } from './brain/brainLogic.js
 import { createHudController, CAMERA_PRESETS } from './ui/hud.js';
 import { SoundEngine } from './utils/audio.js';
 
-const STORAGE_KEY = 'rancho_3d_state_v1';
+const STORAGE_KEY = 'rancho_3d_state_v2';
 const BRAIN_STORAGE_KEY = 'rancho_3d_brain_v1';
 const AI_CFG_KEY = 'rancho_3d_ai_cfg_v1';
 
@@ -81,34 +83,34 @@ function initApp() {
     loadingStatus.textContent = label;
   });
 
-  loadingStatus.textContent = 'Montando terreno, casa 3D e poço...';
+  loadingStatus.textContent = 'Montando terreno, armazém e poço...';
   loadingBar.style.width = '82%';
 
   const env = createEnvironment(scene, textures, 'high');
-  const house = createHouse(scene, textures);
   const saved = loadJson(STORAGE_KEY);
   const well = createWaterWell(
     scene,
     textures,
     new THREE.Vector3(0.5, 0, 8.5),
-    typeof saved?.waterLiters === 'number' ? saved.waterLiters : 0
+    typeof saved?.world?.waterLiters === 'number' ? saved.world.waterLiters : 0
   );
+  const shop = createShop(scene, new THREE.Vector3(8, 0, 0));
   const farmAndBuild = createFarmingAndBuildingSystem(scene, textures);
 
-  if (saved) {
+  if (saved?.world?.grid) {
     try {
-      farmAndBuild.manager.importState(saved);
+      farmAndBuild.manager.importState(saved.world.grid);
       farmAndBuild.syncPlotsVisuals();
       farmAndBuild.syncBlocksVisuals();
     } catch {
-      // Mantém padrão 5x10 se backup salvo estiver corrompido
+      // Mantém o terreno vazio se o estado salvo estiver corrompido.
     }
   }
 
   loadingStatus.textContent = 'Despertando consciência e corpo anatômico...';
   loadingBar.style.width = '95%';
 
-  const characterShell = createAnatomicalCharacterShell(scene);
+  const characterShell = createAnatomicalCharacterShell(scene, new THREE.Vector3(3.4, 0, 3.2));
   const characterController = new CharacterController(characterShell);
 
   const brainStore = new BrainMemoryStore();
@@ -122,6 +124,37 @@ function initApp() {
   }
 
   const brainOrchestrator = new HybridBrainOrchestrator(brainStore);
+  const economy = new EconomyStore(saved?.economy || null);
+  let autonomy = null;
+
+  const persistWorld = () => {
+    saveJson(STORAGE_KEY, {
+      schemaVersion: 2,
+      world: {
+        grid: farmAndBuild.manager.exportState(),
+        waterLiters: well.machine.waterLiters,
+      },
+      economy: economy.exportState(),
+      autonomy: autonomy?.exportState() || null,
+    });
+  };
+
+  autonomy = new AutonomyEngine({
+    economy,
+    characterController,
+    well,
+    farmAndBuild,
+    shop,
+    onPersist: persistWorld,
+    onStateChange: () => hud?.syncAutonomy?.(),
+  });
+  if (saved?.autonomy) {
+    try {
+      autonomy.importState(saved.autonomy);
+    } catch {
+      // A autonomia inicia em estado seguro se o save antigo estiver incompatível.
+    }
+  }
   const savedAiCfg = loadJson(AI_CFG_KEY) || { provider: 'gemini', apiKey: '', apiOnlyForLearning: true };
   brainOrchestrator.setConfig(savedAiCfg);
 
@@ -129,6 +162,10 @@ function initApp() {
     characterMetadata: characterShell.getMetadata(),
     farmCols: () => farmAndBuild.manager.farmCols,
     farmRows: () => farmAndBuild.manager.farmRows,
+    money: () => economy.money,
+    inventory: () => ({ ...economy.inventory }),
+    autonomy: () => autonomy,
+    shop,
     brainSections: () => brainStore.sections,
   };
 
@@ -149,24 +186,22 @@ function initApp() {
 
   applyQuality('high', true);
 
-  const hud = createHudController({
+  let hud = null;
+  hud = createHudController({
     camera,
     controls,
-    house,
+    house: null,
     well,
     farmAndBuild,
     terrain: env.terrain,
     sound,
     characterController,
     brainOrchestrator,
+    economy,
+    autonomy,
     initialAiConfig: savedAiCfg,
     onQualityChange: applyQuality,
-    onPersist: () => {
-      saveJson(STORAGE_KEY, {
-        ...farmAndBuild.manager.exportState(),
-        waterLiters: well.machine.waterLiters,
-      });
-    },
+    onPersist: persistWorld,
     onPersistBrain: () => {
       saveJson(BRAIN_STORAGE_KEY, brainStore.exportState());
     },
@@ -192,7 +227,6 @@ function initApp() {
   let elapsed = 0;
   let paused = false;
   let prevWellState = well.machine.state;
-  let autoThinkTimer = 0;
 
   const handleVisibility = () => {
     paused = document.hidden;
@@ -212,26 +246,11 @@ function initApp() {
 
     controls.update();
     env.update(elapsed);
-    house.update(elapsed);
     well.update(dt, elapsed);
     farmAndBuild.update(dt, elapsed);
     characterController.update(dt, elapsed);
-
-    // Ciclo autônomo local a cada 25s (não chama API; apenas reage a sede/cansaço/exploração)
-    autoThinkTimer += dt;
-    if (autoThinkTimer >= 25) {
-      autoThinkTimer = 0;
-      if (!brainOrchestrator.isThinking && !characterController.targetPos) {
-        // Força pensamento local autônomo sem gastar API no ciclo periódico
-        const prevOnly = brainOrchestrator.config.apiOnlyForLearning;
-        const prevKey = brainOrchestrator.config.apiKey;
-        brainOrchestrator.config.apiKey = '';
-        hud.triggerBrainTurn('').finally(() => {
-          brainOrchestrator.config.apiKey = prevKey;
-          brainOrchestrator.config.apiOnlyForLearning = prevOnly;
-        });
-      }
-    }
+    autonomy.update(dt);
+    hud.syncAutonomy();
 
     if (well.machine.state !== prevWellState) {
       prevWellState = well.machine.state;
