@@ -25,6 +25,19 @@ export class AutonomyEngine {
     this.lastDecision = 'observar';
   }
 
+  reset() {
+    this.phase = 'idle';
+    this.current = null;
+    this.cooldown = 1.5;
+    this.elapsed = 0;
+    this.completedActions = 0;
+    this.shelterBuilt = false;
+    this.lastDecision = 'observar';
+    this.character.targetPos = null;
+    this._setStatus('Observando o terreno');
+    this.onPersist();
+  }
+
   update(dt) {
     const step = Math.min(Math.max(Number(dt) || 0, 0), 0.05);
     this.elapsed += step;
