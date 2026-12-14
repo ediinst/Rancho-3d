@@ -192,6 +192,7 @@ function initApp() {
     controls,
     house: null,
     well,
+    shop,
     farmAndBuild,
     terrain: env.terrain,
     sound,
@@ -250,7 +251,6 @@ function initApp() {
     farmAndBuild.update(dt, elapsed);
     characterController.update(dt, elapsed);
     autonomy.update(dt);
-    hud.syncAutonomy();
 
     if (well.machine.state !== prevWellState) {
       prevWellState = well.machine.state;
