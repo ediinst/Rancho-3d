@@ -237,9 +237,11 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
 {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const mainJs = fs.readFileSync(path.join(rootDir, 'src/main.js'), 'utf8');
-  const importMapText = html.match(/<script type="importmap">([\\s\\S]*?)<\\/script>/)?.[1];
-  assert.ok(importMapText, 'Import map do motor gráfico ausente.');
-  const imports = JSON.parse(importMapText).imports;
+  const importMapStart = html.indexOf('<script type="importmap">');
+  const importMapBodyStart = html.indexOf('>', importMapStart) + 1;
+  const importMapEnd = html.indexOf('</script>', importMapBodyStart);
+  assert.ok(importMapStart >= 0 && importMapEnd > importMapBodyStart, 'Import map do motor gráfico ausente.');
+  const imports = JSON.parse(html.slice(importMapBodyStart, importMapEnd)).imports;
   assert.equal(imports.three, './vendor/three/build/three.module.js');
   assert.equal(imports['three/addons/'], './vendor/three/examples/jsm/');
   assert.match(mainJs, /CAMERA_PRESETS\\.character\\.pos/, 'A câmera inicial deve enquadrar o habitante.');
