@@ -629,3 +629,34 @@ input {
     transition: none;
   }
 }
+
+
+/* Estado atual do habitante: uma linha compacta acima dos atalhos. */
+.autonomy-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  background: var(--bg-glass-strong);
+  color: var(--text-main);
+  font-size: 0.76rem;
+  line-height: 1.2;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.autonomy-label {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+#hud-autonomy {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
