@@ -8,9 +8,9 @@ export class CharacterController {
     this.root = characterShell.root;
 
     this.physicalState = {
-      energia: 86,
-      sede: 28,
-      fome: 22,
+      energia: 100,
+      sede: 18,
+      fome: 18,
       humor: 'curioso',
     };
 
@@ -74,9 +74,9 @@ export class CharacterController {
     clamped.z = Math.max(-10, Math.min(13, clamped.z));
     clamped.y = 0;
 
-    // Evita atravessar paredes externas da casa (-13..-1, -5..5)
-    if (clamped.x > -13.4 && clamped.x < -0.6 && clamped.z > -5.4 && clamped.z < 5.4) {
-      clamped.z = 5.55;
+    // Mantém o personagem fora do volume físico do armazém.
+    if (clamped.x > 6 && clamped.x < 10 && clamped.z > -2.1 && clamped.z < 2.1) {
+      clamped.x = 5.55;
     }
     // Evita entrar dentro da parede de pedra do poço (0.5, 8.5)
     const wellCenter = new THREE.Vector2(0.5, 8.5);
@@ -116,14 +116,7 @@ export class CharacterController {
         this.root.rotation.y += diff * Math.min(1, dt * 7);
       } else {
         this.targetPos = null;
-        // Se chegou perto do poço com sede, alivia sede
-        if (Math.hypot(this.root.position.x - 0.5, this.root.position.z - 8.5) < 2.2 && this.physicalState.sede > 50) {
-          this.physicalState.sede = Math.max(10, this.physicalState.sede - 45);
-        }
-        // Se chegou perto da casa cansado, recupera energia
-        if (Math.hypot(this.root.position.x - -7, this.root.position.z - 5.4) < 2.2 && this.physicalState.energia < 50) {
-          this.physicalState.energia = Math.min(95, this.physicalState.energia + 35);
-        }
+        // Necessidades só mudam por ações validadas pelo sistema de autonomia.
       }
     }
 
