@@ -14,7 +14,7 @@ import { createHudController, CAMERA_PRESETS } from './ui/hud.js';
 import { SoundEngine } from './utils/audio.js';
 
 const STORAGE_KEY = 'rancho_3d_state_v2';
-const BRAIN_STORAGE_KEY = 'rancho_3d_brain_v1';
+const BRAIN_STORAGE_KEY = 'rancho_3d_brain_v2';
 const AI_CFG_KEY = 'rancho_3d_ai_cfg_v1';
 
 function loadJson(key) {
@@ -124,7 +124,12 @@ function initApp() {
   }
 
   const brainOrchestrator = new HybridBrainOrchestrator(brainStore);
-  const economy = new EconomyStore(saved?.economy || null);
+  let economy;
+  try {
+    economy = new EconomyStore(saved?.economy || null);
+  } catch {
+    economy = new EconomyStore();
+  }
   let autonomy = null;
 
   const persistWorld = () => {
