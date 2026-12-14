@@ -23,6 +23,9 @@ jobs:
           cp package/build/three.module.js vendor/three/build/
           cp package/examples/jsm/controls/OrbitControls.js vendor/three/examples/jsm/controls/
           cp package/LICENSE vendor/three/LICENSE
+          cat > vendor/three/package.json <<'EOF'
+          {"name":"three","version":"0.170.0","type":"module","exports":{".":"./build/three.module.js","./addons/*":"./examples/jsm/*"}}
+          EOF
           rm -rf package three-0.170.0.tgz
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
