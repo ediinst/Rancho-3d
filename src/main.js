@@ -112,6 +112,20 @@ function initApp() {
 
   const characterShell = createAnatomicalCharacterShell(scene, new THREE.Vector3(3.4, 0, 3.2));
   const characterController = new CharacterController(characterShell);
+  if (saved?.character?.position) {
+    const p = saved.character.position;
+    if ([p.x, p.y, p.z].every((value) => Number.isFinite(Number(value)))) {
+      characterShell.root.position.set(Number(p.x), Number(p.y), Number(p.z));
+    }
+  }
+  if (saved?.character?.physicalState) {
+    const p = saved.character.physicalState;
+    for (const key of ['energia', 'sede', 'fome']) {
+      const value = Number(p[key]);
+      if (Number.isFinite(value)) characterController.physicalState[key] = Math.max(0, Math.min(100, value));
+    }
+    if (typeof p.humor === 'string') characterController.physicalState.humor = p.humor.slice(0, 40);
+  }
 
   const brainStore = new BrainMemoryStore();
   const savedBrain = loadJson(BRAIN_STORAGE_KEY);
@@ -141,6 +155,14 @@ function initApp() {
       },
       economy: economy.exportState(),
       autonomy: autonomy?.exportState() || null,
+      character: {
+        position: {
+          x: characterController.root.position.x,
+          y: characterController.root.position.y,
+          z: characterController.root.position.z,
+        },
+        physicalState: { ...characterController.physicalState },
+      },
     });
   };
 
