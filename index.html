@@ -48,8 +48,9 @@
         </div>
         <div class="pill" title="Lotes de plantio">
           <span class="pill-icon" aria-hidden="true">🌱</span>
-          <span id="hud-farm-size">5×10 (50)</span>
+          <span id="hud-farm-size">0×0 (0)</span>
         </div>
+        <div class="pill" title="Dinheiro disponível"><span aria-hidden="true">$</span><span id="hud-money">$ 120</span></div>
         <div class="pill" title="Blocos construídos">
           <span class="pill-icon" aria-hidden="true">🧱</span>
           <span id="hud-blocks">0</span>
@@ -59,9 +60,6 @@
       <div class="top-actions">
         <button id="btn-brain-toggle" class="icon-btn active" type="button" aria-label="Abrir ou ocultar diálogo e mente" title="Diálogo e Mente">
           🧠
-        </button>
-        <button id="btn-roof-toggle" class="icon-btn" type="button" aria-label="Alternar visibilidade do telhado" title="Telhado">
-          🏠
         </button>
         <button id="btn-audio-toggle" class="icon-btn" type="button" aria-label="Ativar ou silenciar som" title="Som">
           🔇
@@ -109,12 +107,13 @@
 
     <!-- HUD Inferior (Mobile-first para polegar) -->
     <nav class="hud-bottom" aria-label="Controles principais">
+      <div class="autonomy-status" aria-live="polite">
+        <span class="autonomy-label">AUTONOMIA</span>
+        <span id="hud-autonomy">Observando o terreno</span>
+      </div>
       <div class="camera-strip" role="group" aria-label="Atalhos de câmera">
-        <button class="chip-btn" data-cam="overview" type="button">Mapa</button>
-        <button class="chip-btn" data-cam="living" type="button">Sala</button>
-        <button class="chip-btn" data-cam="kitchen" type="button">Cozinha</button>
-        <button class="chip-btn" data-cam="bedrooms" type="button">Quartos</button>
-        <button class="chip-btn" data-cam="bathrooms" type="button">Banheiros</button>
+        <button class="chip-btn" data-cam="overview" type="button">Terreno</button>
+        <button class="chip-btn" data-cam="shop" type="button">Loja</button>
         <button class="chip-btn" data-cam="farm" type="button">Plantio</button>
         <button class="chip-btn" data-cam="well" type="button">Poço</button>
         <button class="chip-btn" data-cam="character" type="button">Personagem</button>
