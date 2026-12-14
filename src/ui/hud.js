@@ -3,6 +3,8 @@ import { BLOCK_MATERIALS } from '../world/farmingAndBuilding.js';
 import { WELL_STATES } from '../world/well.js';
 import { BRAIN_SECTIONS } from '../brain/brainLogic.js';
 import { collectSensoryPerception } from '../world/sensorySystem.js';
+import { EconomyStore } from '../world/economy.js';
+import { WorldGridManager } from '../world/gridLogic.js';
 
 export const CAMERA_PRESETS = {
   overview: { pos: [16, 13, 18], target: [2, 0.8, 3], hideRoof: false },
@@ -465,8 +467,21 @@ export function createHudController({
 
   btnExportJson.addEventListener('click', () => {
     const payload = {
-      ...farmAndBuild.manager.exportState(),
-      waterLiters: well.machine.waterLiters,
+      schemaVersion: 2,
+      world: {
+        grid: farmAndBuild.manager.exportState(),
+        waterLiters: well.machine.waterLiters,
+      },
+      economy: economy.exportState(),
+      autonomy: autonomy.exportState(),
+      character: {
+        position: {
+          x: characterController.root.position.x,
+          y: characterController.root.position.y,
+          z: characterController.root.position.z,
+        },
+        physicalState: { ...characterController.physicalState },
+      },
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -484,15 +499,46 @@ export function createHudController({
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      farmAndBuild.manager.importState(parsed);
-      if (typeof parsed.waterLiters === 'number') {
-        well.machine.waterLiters = Math.max(0, parsed.waterLiters);
+      if (parsed.schemaVersion === 2) {
+        if (!parsed.world?.grid || parsed.world.grid.schemaVersion !== 1) throw new Error('Grade do backup inválida.');
+        const validatedGrid = new WorldGridManager();
+        validatedGrid.importState(parsed.world.grid);
+        const validatedEconomy = new EconomyStore(parsed.economy);
+        if (parsed.autonomy?.schemaVersion !== 1) throw new Error('Estado de autonomia inválido.');
+        const water = Number(parsed.world.waterLiters);
+        if (!Number.isFinite(water) || water < 0 || water > 100000) throw new Error('Quantidade de água inválida.');
+        const position = parsed.character?.position;
+        const needs = parsed.character?.physicalState;
+        if (!position || !['x', 'y', 'z'].every((key) => Number.isFinite(Number(position[key])))) throw new Error('Posição do personagem inválida.');
+        if (!needs || !['energia', 'sede', 'fome'].every((key) => Number.isFinite(Number(needs[key])) && Number(needs[key]) >= 0 && Number(needs[key]) <= 100)) throw new Error('Necessidades do personagem inválidas.');
+
+        farmAndBuild.manager.importState(validatedGrid.exportState());
+        economy.importState(validatedEconomy.exportState());
+        autonomy.importState(parsed.autonomy);
+        well.machine.waterLiters = water;
+        characterController.root.position.set(Number(position.x), Number(position.y), Number(position.z));
+        characterController.targetPos = null;
+        characterController.physicalState.energia = Number(needs.energia);
+        characterController.physicalState.sede = Number(needs.sede);
+        characterController.physicalState.fome = Number(needs.fome);
+        if (typeof needs.humor === 'string') characterController.physicalState.humor = needs.humor.slice(0, 40);
+      } else if (parsed.schemaVersion === 1 && Array.isArray(parsed.plots) && Array.isArray(parsed.blocks)) {
+        // Compatibilidade explícita com backups antigos: o mundo é migrado, mas a economia atual é preservada.
+        const validatedGrid = new WorldGridManager();
+        validatedGrid.importState(parsed);
+        farmAndBuild.manager.importState(validatedGrid.exportState());
+        if (typeof parsed.waterLiters === 'number' && Number.isFinite(parsed.waterLiters)) {
+          well.machine.waterLiters = Math.max(0, parsed.waterLiters);
+        }
+      } else {
+        throw new Error('Versão de backup não suportada.');
       }
       farmAndBuild.syncPlotsVisuals();
       farmAndBuild.syncBlocksVisuals();
       updateCounters();
+      syncAutonomy();
       onPersist();
-      showToast('Backup importado com sucesso!');
+      showToast('Backup do mundo, economia e personagem importado!');
       settingsModal.classList.add('hidden');
     } catch (err) {
       showToast(err.message || 'Erro ao importar JSON.');
@@ -503,16 +549,23 @@ export function createHudController({
 
   btnResetWorld.addEventListener('click', () => {
     farmAndBuild.manager.blocks.clear();
-    farmAndBuild.manager.farmCols = 5;
-    farmAndBuild.manager.farmRows = 10;
     farmAndBuild.manager.farmOriginX = 2;
     farmAndBuild.manager.farmOriginZ = -5;
     farmAndBuild.manager.initDefaultFarm();
+    well.machine.reset();
+    economy.reset();
+    characterController.root.position.set(3.4, 0, 3.2);
+    characterController.targetPos = null;
+    characterController.physicalState.energia = 100;
+    characterController.physicalState.sede = 18;
+    characterController.physicalState.fome = 18;
+    characterController.physicalState.humor = 'curioso';
     farmAndBuild.syncPlotsVisuals();
     farmAndBuild.syncBlocksVisuals();
+    autonomy.reset();
     updateCounters();
-    onPersist();
-    showToast('Plantio restaurado para 5×10 e blocos limpos.');
+    syncAutonomy();
+    showToast('Mundo reiniciado: terreno vazio, armazém, poço e R$ 120.');
     settingsModal.classList.add('hidden');
   });
 
