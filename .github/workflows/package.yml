@@ -4,15 +4,33 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Vendor Three.js 0.170.0
+        run: |
+          npm pack three@0.170.0
+          mkdir -p vendor/three/build vendor/three/examples/jsm/controls
+          tar -xzf three-0.170.0.tgz
+          cp package/build/three.module.js vendor/three/build/
+          cp package/examples/jsm/controls/OrbitControls.js vendor/three/examples/jsm/controls/
+          cp package/LICENSE vendor/three/LICENSE
+          rm -rf package three-0.170.0.tgz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- vendor/three; then
+            git add vendor/three
+            git commit -m "Vendor Three.js 0.170.0 for reliable startup"
+            git push origin HEAD:main
+          fi
       - name: Run project tests
         run: node tests/run-tests.mjs
       - name: Build project package
