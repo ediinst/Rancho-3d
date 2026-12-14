@@ -64,7 +64,7 @@ function initApp() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.15, 320);
-  camera.position.set(...CAMERA_PRESETS.overview.pos);
+  camera.position.set(...CAMERA_PRESETS.character.pos);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
@@ -72,7 +72,8 @@ function initApp() {
   controls.maxPolarAngle = Math.PI * 0.485;
   controls.minDistance = 1.8;
   controls.maxDistance = 58;
-  controls.target.set(...CAMERA_PRESETS.overview.target);
+  controls.target.set(...CAMERA_PRESETS.character.target);
+  controls.update();
   controls.touches = {
     ONE: THREE.TOUCH.ROTATE,
     TWO: THREE.TOUCH.DOLLY_PAN,
@@ -112,6 +113,8 @@ function initApp() {
 
   const characterShell = createAnatomicalCharacterShell(scene, new THREE.Vector3(3.4, 0, 3.2));
   const characterController = new CharacterController(characterShell);
+  characterShell.root.visible = true;
+  if (!characterShell.root.parent || characterShell.root.children.length < 8) throw new Error('O habitante não foi anexado corretamente à cena 3D.');
   if (saved?.character?.position) {
     const p = saved.character.position;
     if ([p.x, p.y, p.z].every((value) => Number.isFinite(Number(value)))) {

@@ -1,0 +1,16 @@
+{
+  "name": "Rancho 3D — Vida Autônoma",
+  "short_name": "Rancho 3D",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101914",
+  "theme_color": "#17251b",
+  "icons": [
+    {
+      "src": "/assets/rancho-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

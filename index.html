@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Rancho 3D — Simulação de Vida Autônoma</title>
+  <title>Rancho 3D — Vida Autônoma</title>
+  <meta name="theme-color" content="#17251b" />
+  <link rel="icon" type="image/svg+xml" href="./assets/rancho-mark.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="styles/modern-ui.css" />
   <link rel="stylesheet" href="styles/main.css" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
   </script>
+
+<script>
+window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'&&e.target.type==='module'){document.getElementById('loading-overlay')?.classList.add('hidden');document.getElementById('error-overlay')?.classList.remove('hidden');const m=document.getElementById('error-message');if(m)m.textContent='O motor 3D não carregou. Verifique a conexão com a biblioteca Three.js e tente novamente.';}},true);
+window.addEventListener('unhandledrejection',function(e){document.getElementById('loading-overlay')?.classList.add('hidden');document.getElementById('error-overlay')?.classList.remove('hidden');const m=document.getElementById('error-message');if(m)m.textContent='Falha na inicialização: '+String(e.reason?.message||e.reason||'erro desconhecido');});
+</script>
 </head>
 <body>
   <div id="app-root">
@@ -59,7 +68,7 @@
 
       <div class="top-actions">
         <button id="btn-brain-toggle" class="icon-btn active" type="button" aria-label="Abrir ou ocultar diálogo e mente" title="Diálogo e Mente">
-          🧠
+          IA
         </button>
         <button id="btn-roof-toggle" class="icon-btn hidden" type="button" aria-label="Telhado indisponível neste terreno inicial" title="Telhado" aria-hidden="true">🏠</button>
         <button id="btn-audio-toggle" class="icon-btn" type="button" aria-label="Ativar ou silenciar som" title="Som">
@@ -75,7 +84,7 @@
     <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
 
     <!-- Aba de Diálogo do Personagem -->
-    <section id="dialogue-panel" class="dialogue-panel" aria-label="Diálogo com o habitante">
+    <section id="dialogue-panel" class="dialogue-panel hidden" aria-label="Diálogo com o habitante">
       <div class="dialogue-header">
         <div class="dialogue-identity">
           <strong id="dlg-name">Habitante (sem nome)</strong>
@@ -122,19 +131,19 @@
 
       <div class="mode-bar" role="tablist" aria-label="Modos de interação">
         <button class="mode-btn active" data-mode="explore" type="button" role="tab" aria-selected="true">
-          <span>🧭</span>
+          <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M10.8 7v7.6M7 10.8h7.6"/></svg></span>
           <small>Explorar</small>
         </button>
         <button class="mode-btn" data-mode="well" type="button" role="tab" aria-selected="false">
-          <span>🪣</span>
+          <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M6 8v11h12V8M12 3v8m-3-3 3 3 3-3"/></svg></span>
           <small>Poço</small>
         </button>
         <button class="mode-btn" data-mode="farm" type="button" role="tab" aria-selected="false">
-          <span>🌾</span>
+          <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m0 7C6 11 5 7 5 5c4 0 7 2 7 6m0 1c0-5 3-8 7-8 0 4-2 8-7 8"/></svg></span>
           <small>Plantar</small>
         </button>
         <button class="mode-btn" data-mode="build" type="button" role="tab" aria-selected="false">
-          <span>🧱</span>
+          <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 13h18M9 7v6m6 0v7"/></svg></span>
           <small>Construir</small>
         </button>
       </div>
