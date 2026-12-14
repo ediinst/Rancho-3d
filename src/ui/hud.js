@@ -5,14 +5,11 @@ import { BRAIN_SECTIONS } from '../brain/brainLogic.js';
 import { collectSensoryPerception } from '../world/sensorySystem.js';
 
 export const CAMERA_PRESETS = {
-  overview: { pos: [12, 14, 18], target: [-2, 0.8, 1], hideRoof: false },
-  living: { pos: [-9.8, 4.4, 7.6], target: [-9.5, 1.0, 2.5], hideRoof: true },
-  kitchen: { pos: [-4.0, 4.6, 7.4], target: [-3.5, 1.0, 2.5], hideRoof: true },
-  bedrooms: { pos: [-6.5, 6.2, -7.8], target: [-6.5, 0.8, -3.2], hideRoof: true },
-  bathrooms: { pos: [-8.2, 5.2, -7.6], target: [-8.5, 0.8, -3.8], hideRoof: true },
-  farm: { pos: [11.5, 6.5, 6.5], target: [4.5, 0.2, 0], hideRoof: false },
+  overview: { pos: [16, 13, 18], target: [2, 0.8, 3], hideRoof: false },
+  shop: { pos: [13, 7, 7], target: [8, 1.2, 0], hideRoof: false },
+  farm: { pos: [7.5, 6.5, -1.5], target: [3, 0.2, -4], hideRoof: false },
   well: { pos: [4.2, 3.2, 12.2], target: [0.5, 1.0, 8.5], hideRoof: false },
-  character: { pos: [1.6, 2.1, 8.4], target: [-0.5, 1.05, 6.2], hideRoof: false },
+  character: { pos: [5.5, 3.5, 5.5], target: [3.4, 1.05, 3.2], hideRoof: false },
 };
 
 function escapeHtml(str) {
@@ -415,8 +412,10 @@ export function createHudController({
       controls.target.set(...preset.target);
     }
     controls.update();
-    house.setRoofVisible(!preset.hideRoof);
-    btnRoof.classList.toggle('active', !house.isRoofVisible());
+    if (house) {
+      house.setRoofVisible(!preset.hideRoof);
+      btnRoof?.classList.toggle('active', !house.isRoofVisible());
+    }
 
     document.querySelectorAll('.chip-btn').forEach((c) => {
       c.classList.toggle('active', c.dataset.cam === key);
