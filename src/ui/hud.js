@@ -33,6 +33,8 @@ export function createHudController({
   sound,
   characterController,
   brainOrchestrator,
+  economy,
+  autonomy,
   initialAiConfig,
   onQualityChange,
   onPersist,
@@ -42,6 +44,8 @@ export function createHudController({
   const hudWater = document.getElementById('hud-water');
   const hudFarmSize = document.getElementById('hud-farm-size');
   const hudBlocks = document.getElementById('hud-blocks');
+  const hudMoney = document.getElementById('hud-money');
+  const hudAutonomy = document.getElementById('hud-autonomy');
   const toastEl = document.getElementById('toast-banner');
   const subtoolBar = document.getElementById('subtool-bar');
   const btnRoof = document.getElementById('btn-roof-toggle');
@@ -105,8 +109,13 @@ export function createHudController({
     const m = farmAndBuild.manager;
     hudFarmSize.textContent = `${m.farmCols}×${m.farmRows} (${m.plots.size})`;
     hudBlocks.textContent = `${m.blocks.size}`;
+    if (hudMoney) hudMoney.textContent = `$ ${Math.floor(economy?.money || 0)}`;
   }
 
+  function syncAutonomy() {
+    if (hudAutonomy) hudAutonomy.textContent = autonomy?.status || 'Observando o terreno';
+    updateCounters();
+  }
   function renderDialogueAndBrain() {
     const brain = brainOrchestrator.brain;
     const name = brain.sections.identidade?.nome_proprio;
@@ -179,7 +188,7 @@ export function createHudController({
     if (!outcome) return;
 
     const { result, usedApi, apiError } = outcome;
-    characterController.applyBrainAction(result.aba_dialogo, camera.position);
+    // O diálogo não controla o corpo; a locomoção pertence ao planejador autônomo.
     onPersistBrain();
     renderDialogueAndBrain();
 
@@ -421,13 +430,17 @@ export function createHudController({
     });
   });
 
-  btnRoof.addEventListener('click', () => {
-    const next = !house.isRoofVisible();
-    house.setRoofVisible(next);
-    btnRoof.classList.toggle('active', !next);
-    sound.playTap();
-    showToast(next ? 'Telhado visível' : 'Telhado oculto (visão interna)');
-  });
+  if (house) {
+    btnRoof.addEventListener('click', () => {
+      const next = !house.isRoofVisible();
+      house.setRoofVisible(next);
+      btnRoof.classList.toggle('active', !next);
+      sound.playTap();
+      showToast(next ? 'Telhado visível' : 'Telhado oculto (visão interna)');
+    });
+  } else {
+    btnRoof?.classList.add('hidden');
+  }
 
   btnAudio.addEventListener('click', () => {
     const on = sound.unlockAndToggle();
@@ -607,11 +620,13 @@ export function createHudController({
   });
 
   updateCounters();
+  syncAutonomy();
   renderSubtools();
   renderDialogueAndBrain();
 
   return {
     updateCounters,
+    syncAutonomy,
     triggerBrainTurn,
     syncWellButton() {
       if (activeMode === 'well') renderSubtools();
