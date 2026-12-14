@@ -232,4 +232,22 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   }
 }
 
-console.log('Todos os testes automatizados (mundo 3D + cérebro híbrido) passaram com sucesso!');
+
+// 8. Contrato de inicialização visual e motor gráfico local
+{
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const mainJs = fs.readFileSync(path.join(rootDir, 'src/main.js'), 'utf8');
+  const importMapText = html.match(/<script type="importmap">([\\s\\S]*?)<\\/script>/)?.[1];
+  assert.ok(importMapText, 'Import map do motor gráfico ausente.');
+  const imports = JSON.parse(importMapText).imports;
+  assert.equal(imports.three, './vendor/three/build/three.module.js');
+  assert.equal(imports['three/addons/'], './vendor/three/examples/jsm/');
+  assert.match(mainJs, /CAMERA_PRESETS\\.character\\.pos/, 'A câmera inicial deve enquadrar o habitante.');
+  assert.match(mainJs, /characterShell\\.root\\.visible = true/, 'O habitante deve iniciar visível.');
+  assert.match(html, /id="dialogue-panel" class="dialogue-panel hidden"/, 'O diálogo deve iniciar recolhido.');
+  assert.ok(fs.existsSync(path.join(rootDir, 'vendor/three/build/three.module.js')), 'Build local Three.js ausente.');
+  assert.ok(fs.existsSync(path.join(rootDir, 'vendor/three/examples/jsm/controls/OrbitControls.js')), 'OrbitControls local ausente.');
+  assert.ok(fs.existsSync(path.join(rootDir, 'vendor/three/LICENSE')), 'Licença Three.js ausente.');
+}
+
+console.log('Todos os testes automatizados (mundo 3D + cérebro híbrido + inicialização visual) passaram com sucesso!');
