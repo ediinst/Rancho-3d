@@ -15,7 +15,7 @@ A aplicação foi migrada para o repositório público ediinst/Rancho-3d com a e
 - Cultivo começa vazio e cria lotes somente após aquisição de sementes.
 - Percepção atualizada com armazém, poço, dinheiro, inventário e atividade autônoma.
 - Diálogo desacoplado do controle físico do personagem.
-- Persistência em chave de estado v2; memória cerebral também isolada em chave v2 para não reutilizar conhecimentos incorretos do mundo antigo.
+- Persistência em chave de estado v2; memória cerebral também isolada em chave v2 para não reutilizar conhecimentos incorretos do mundo antigo. Posição e necessidades do personagem são salvas periodicamente, ao ocultar a página e após ações; backup v2 inclui mundo, economia, autonomia e personagem.
 - HUD com saldo e estado da autonomia; atalhos antigos de cômodos removidos.
 - GitHub Actions executa a suíte automatizada em pushes e pull requests.
 
