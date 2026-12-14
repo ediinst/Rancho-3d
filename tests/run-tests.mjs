@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { WELL_STATES, WellStateMachine } from '../src/world/wellLogic.js';
 import { WorldGridManager } from '../src/world/gridLogic.js';
+import { EconomyStore } from '../src/world/economy.js';
+import { AutonomyEngine } from '../src/world/autonomy.js';
 import { parseStrictBrainResponse } from '../src/brain/brainPrompt.js';
 import { BrainMemoryStore, LocalCognitiveEngine } from '../src/brain/brainLogic.js';
 
@@ -36,31 +38,38 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   assert.equal(well.consumeWater(20), false);
 }
 
-// 2. Teste da grade 5x10, expansão, plantio de árvores e blocos
+// 2. Teste do terreno vazio, criação progressiva de cultivo, colheita e construção
 {
   const grid = new WorldGridManager();
-  assert.equal(grid.farmCols, 5);
-  assert.equal(grid.farmRows, 10);
-  assert.equal(grid.plots.size, 50);
+  assert.equal(grid.farmCols, 0);
+  assert.equal(grid.farmRows, 0);
+  assert.equal(grid.plots.size, 0);
+
+  const firstFarm = grid.createStarterFarm(2, 2);
+  assert.equal(firstFarm.cols, 2);
+  assert.equal(firstFarm.rows, 2);
+  assert.equal(firstFarm.total, 4);
 
   const exp1 = grid.expandFarm('east');
-  assert.equal(exp1.cols, 6);
-  assert.equal(exp1.rows, 10);
-  assert.equal(exp1.total, 60);
+  assert.equal(exp1.cols, 3);
+  assert.equal(exp1.rows, 2);
+  assert.equal(exp1.total, 6);
 
   const exp2 = grid.expandFarm('south');
-  assert.equal(exp2.cols, 6);
-  assert.equal(exp2.rows, 11);
-  assert.equal(exp2.total, 66);
+  assert.equal(exp2.cols, 3);
+  assert.equal(exp2.rows, 3);
+  assert.equal(exp2.total, 9);
 
   assert.equal(grid.waterPlot(2, -5), true);
-  assert.equal(grid.plantAt(2, -5, 'tree'), true);
-  for (let i = 0; i < 20; i++) grid.stepGrowth(0.05);
-  assert.ok(grid.plots.get('2,-5').growth > 0.25);
+  assert.equal(grid.plantAt(2, -5, 'crop'), true);
+  for (let i = 0; i < 180; i++) grid.stepGrowth(0.05);
+  assert.equal(grid.plots.get('2,-5').growth, 1);
+  const harvested = grid.harvestAt(2, -5);
+  assert.equal(harvested.plantType, 'crop');
+  assert.equal(grid.plots.get('2,-5').plantType, null);
 
-  assert.equal(grid.placeBlock(-7, 0, 0, 'wood').ok, false);
   assert.equal(grid.placeBlock(0, 0, 8, 'stone').ok, false);
-
+  assert.equal(grid.placeBlock(8, 0, 0, 'stone').ok, false);
   assert.equal(grid.placeBlock(10, 0, 10, 'wood').ok, true);
   assert.equal(grid.placeBlock(10, 1, 10, 'brick').ok, true);
   assert.equal(grid.blocks.size, 2);
@@ -68,12 +77,58 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   const exported = grid.exportState();
   const grid2 = new WorldGridManager();
   grid2.importState(exported);
-  assert.equal(grid2.plots.size, 66);
+  assert.equal(grid2.plots.size, 9);
   assert.equal(grid2.blocks.size, 2);
   assert.throws(() => grid2.importState({ schemaVersion: 999 }), /inválido|incompatível/i);
 }
 
-// 3. Teste do Parser JSON estrito do cérebro
+// 3. Teste de economia: compras, consumo, vendas, ganhos e persistência
+{
+  const economy = new EconomyStore();
+  assert.equal(economy.money, 120);
+  assert.equal(economy.buy('meal', 1).ok, true);
+  assert.equal(economy.money, 102);
+  assert.equal(economy.consume('meal', 1), true);
+  assert.equal(economy.consume('meal', 1), false);
+  assert.equal(economy.buy('seeds', 2).ok, true);
+  assert.equal(economy.getQuantity('seeds'), 2);
+  assert.equal(economy.add('crop', 1), true);
+  assert.equal(economy.sell('crop', 1).total, 24);
+  assert.equal(economy.earn(18, 'trabalho'), true);
+  assert.equal(economy.buy('wood', 100).ok, false);
+
+  const snapshot = economy.exportState();
+  const restored = new EconomyStore(snapshot);
+  assert.equal(restored.money, economy.money);
+  assert.deepEqual(restored.inventory, economy.inventory);
+}
+
+// 4. Teste do planejador autônomo: sede alta prioriza a fonte de água
+{
+  const economy = new EconomyStore();
+  const character = {
+    root: { position: { x: 3.4, y: 0, z: 3.2 } },
+    physicalState: { energia: 100, sede: 80, fome: 20 },
+    targetPos: null,
+  };
+  const well = { machine: new WellStateMachine(0) };
+  const manager = new WorldGridManager();
+  const farmAndBuild = { manager, syncPlotsVisuals() {}, syncBlocksVisuals() {} };
+  const autonomy = new AutonomyEngine({
+    economy,
+    characterController: character,
+    well,
+    farmAndBuild,
+    shop: { interactionPoint: { x: 5.2, y: 0, z: 1.6 } },
+  });
+  for (let i = 0; i < 31; i++) autonomy.update(0.05);
+  assert.equal(autonomy.current.type, 'drink');
+  assert.equal(autonomy.phase, 'travel');
+  assert.equal(character.targetPos.x, 0.5);
+  assert.equal(autonomy.exportState().schemaVersion, 1);
+}
+
+// 5. Teste do Parser JSON estrito do cérebro
 {
   const validRaw = '```json\n' + JSON.stringify({
     aba_dialogo: {
@@ -105,11 +160,11 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   assert.throws(() => parseStrictBrainResponse('{"aba_dialogo": {}}'), /incompleto/i);
 }
 
-// 4. Teste da Memória do Cérebro + Motor Cognitivo Local (aprende e reutiliza sem API)
+// 6. Teste da Memória do Cérebro + Motor Cognitivo Local (aprende e reutiliza sem API)
 {
   const store = new BrainMemoryStore();
   const engine = new LocalCognitiveEngine(store);
-  const sensory = { farmPlotsCount: 50, plantedCount: 0 };
+  const sensory = { farmPlotsCount: 0, plantedCount: 0 };
   const physical = { energia: 90, sede: 20, fome: 15, humor: 'curioso' };
 
   // Despertar inicial (sem API)
@@ -156,7 +211,7 @@ const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
   assert.equal(store2.hasKnowledge('habilidades', 'uso_enxada'), false);
 }
 
-// 5. Integridade de IDs entre index.html e módulos JS
+// 7. Integridade de IDs entre index.html e módulos JS
 {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const mainJs = fs.readFileSync(path.join(rootDir, 'src/main.js'), 'utf8');
